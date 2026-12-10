@@ -6,19 +6,8 @@
   'use strict';
   const A = (root.AM1 = root.AM1 || {}), T = root.THREE;
 
-  /* ---------- بيئة انعكاس (تُنشأ مرة واحدة من تدرّج سماء + ألواح إضاءة) لإعطاء الطلاء لمعاناً واقعياً ---------- */
-  let ENV = null;
-  function initEnv(renderer) {
-    try {
-      const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
-      gr.addColorStop(0, '#6fa8e8'); gr.addColorStop(0.45, '#dcefff'); gr.addColorStop(0.5, '#fff6e0'); gr.addColorStop(0.56, '#6a6a60'); gr.addColorStop(1, '#2a2a28'); g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
-      g.fillStyle = '#ffffff'; g.fillRect(60, 40, 90, 30); g.fillRect(300, 30, 140, 22);                                  // ألواح إضاءة (softbox)
-      const sc = new T.Scene(), sp = new T.Mesh(new T.SphereGeometry(50, 32, 16), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), side: T.BackSide })); sc.add(sp);
-      const pm = new T.PMREMGenerator(renderer); ENV = pm.fromScene(sc).texture; pm.dispose();
-    } catch (e) { ENV = null; }
-    A.Vehicles.env = ENV; return ENV;
-  }
-  const glass = new T.MeshPhongMaterial({ color: 0x0b1620, shininess: 140, specular: 0xbfe0ff, transparent: true, opacity: 0.88 });
+  /* ---------- مواد مشتركة ---------- */
+  const glass = new T.MeshPhongMaterial({ color: 0x10202e, shininess: 120, specular: 0xaaccff, transparent: true, opacity: 0.9 });
   const dark = new T.MeshLambertMaterial({ color: 0x15171b });
   const tire = new T.MeshLambertMaterial({ color: 0x0c0c0e });
   const rimM = new T.MeshPhongMaterial({ color: 0xc9d1da, shininess: 90 });
@@ -52,7 +41,7 @@
 
   function build(spec, paintHex) {
     const v = spec.v, root3 = new T.Group(), chassis = new T.Group(); root3.add(chassis);
-    const paint = [], mkPaint = () => { const m = ENV ? new T.MeshStandardMaterial({ color: paintHex, metalness: 0.55, roughness: 0.28, envMap: ENV, envMapIntensity: 1.1 }) : new T.MeshPhongMaterial({ color: paintHex, shininess: 90, specular: 0x555555 }); paint.push(m); return m; };
+    const paint = [], mkPaint = () => { const m = new T.MeshPhongMaterial({ color: paintHex, shininess: 90, specular: 0x555555 }); paint.push(m); return m; };
     const P = mkPaint(), ex = v.extras, has = k => ex.indexOf(k) >= 0;
     const { L, W, bh, clr, r } = v, wheels = [], front = [], ud = { wheels, front, paint, lb: null, tail: null };
     const ww = Math.min(0.32, r * 0.6);
@@ -69,24 +58,15 @@
       for (const sx of [-1, 1]) box(chassis, dark, 0.06, 0.06, L * 0.5, sx * W * 0.4, top, L * 0.1);
       for (const sx of [-0.2, 0.2]) box(chassis, dark, 0.34, 0.1, 0.38, sx * W, barY + 0.2, L * 0.12);   // مقاعد
     } else {
-      const bedL = v.bedL || 0, zr = -L / 2 + bedL, zf = L / 2, y0 = clr, yd = clr + bh, bev = 0.07;
-      /* الهيكل: مقطع جانبي (z للأمام، y للأعلى) يُبثق بعرض السيارة مع حواف مستديرة */
-      const sh = new T.Shape(); sh.moveTo(zr, y0 + 0.03); sh.lineTo(zr, yd - bh * 0.15); sh.quadraticCurveTo(zr, yd, zr + 0.28, yd); sh.lineTo(zf - 0.7, yd + 0.01);
-      sh.quadraticCurveTo(zf - 0.15, yd - bh * 0.06, zf, yd - bh * 0.45); sh.lineTo(zf, y0 + bh * 0.2); sh.quadraticCurveTo(zf, y0, zf - 0.22, y0); sh.lineTo(zr + 0.22, y0); sh.quadraticCurveTo(zr, y0, zr, y0 + 0.03);
-      const hg = new T.ExtrudeGeometry(sh, { depth: W - 2 * bev, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 10 }); hg.translate(0, 0, -(W - 2 * bev) / 2); hg.rotateY(-Math.PI / 2);
-      const body = new T.Mesh(hg, P); body.castShadow = true; chassis.add(body);
-      box(chassis, dark, W * 0.98, 0.09, Lb * 0.97, 0, y0 + 0.07, zr + Lb / 2);                    // تنورة سفلية داكنة
-      for (const sx of [-1, 1]) { const ax = sx * (W / 2 + 0.012);                                  // فتحات أقواس العجلات + مرايا + خطوط الأبواب
-        for (const az of (has('truck') ? [] : [v.wb / 2, -v.wb / 2])) { const d = new T.Mesh(new T.CircleGeometry(r * 1.2, 20), new T.MeshBasicMaterial({ color: 0x050607 })); d.position.set(ax, r, az); d.rotation.y = sx * Math.PI / 2; chassis.add(d); }
-        if (v.cabin) { const c = v.cabin; box(chassis, dark, 0.02, bh * 0.62, 0.02, ax, y0 + bh * 0.5, c.z + c.l * 0.12); box(chassis, dark, 0.02, bh * 0.62, 0.02, ax, y0 + bh * 0.5, c.z - c.l * 0.38); box(chassis, P, 0.16, 0.1, 0.12, sx * (W / 2 + 0.07), yd + c.h * 0.32, c.z + c.l * 0.46); } }
+      const bedL = v.bedL || 0, Lb = L - bedL, zc = L / 2 - Lb / 2;
+      box(chassis, dark, W * 1.01, bh * 0.3, Lb * 1.01, 0, clr + bh * 0.15, zc);          // التنورة السفلية
+      const body = new T.Mesh(new T.BoxGeometry(W, bh * 0.72, Lb), P); body.position.set(0, clr + bh * 0.3 + bh * 0.36, zc); body.castShadow = true; chassis.add(body);
       if (v.cabin) {
-        const c = v.cabin, rt = c.z - c.l / 2 * c.tl, ft = c.z + c.l / 2 * c.tl * 0.72, gw = W * 0.9 * (c.tw > 0.9 ? 1 : 0.94);
-        const gs = new T.Shape(); gs.moveTo(c.z - c.l / 2, yd - 0.02); gs.lineTo(rt, yd + c.h); gs.lineTo(ft, yd + c.h); gs.lineTo(c.z + c.l / 2, yd - 0.02); gs.lineTo(c.z - c.l / 2, yd - 0.02);
-        const gg = new T.ExtrudeGeometry(gs, { depth: gw - 0.06, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 }); gg.translate(0, 0, -(gw - 0.06) / 2); gg.rotateY(-Math.PI / 2);
-        chassis.add(new T.Mesh(gg, glass));
-        box(chassis, P, gw * 0.96, 0.05, Math.max(0.3, ft - rt) + 0.12, 0, yd + c.h + 0.02, (rt + ft) / 2);               // سقف مطلي
-        for (const sx of [-1, 1]) box(chassis, P, 0.07, c.h * 0.95, 0.09, sx * gw * 0.5, yd + c.h * 0.5, rt - 0.02 + (c.z - c.l / 2 - rt) * 0.5);   // عمودا السقف الخلفيان
-        ud.cabinTop = yd + c.h;
+        const c = v.cabin, cy = clr + bh + c.h / 2;
+        const cab = new T.Mesh(tbox(W * c.tw * 1.08, c.h, c.l, c.tw, c.tl, 0), glass); cab.position.set(0, cy, c.z); chassis.add(cab);
+        const roof = new T.Mesh(tbox(W * c.tw * 1.08, 0.05, c.l, c.tw, c.tl, 0), P); roof.position.set(0, clr + bh + c.h + 0.01, c.z); roof.scale.set(0.8, 1, 0.78); chassis.add(roof);
+        for (const sx of [-1, 1]) box(chassis, P, 0.06, c.h * 0.9, 0.08, sx * W * c.tw * 0.43, cy, c.z - c.l * 0.38);   // أعمدة خلفية
+        ud.cabinTop = clr + bh + c.h;
       }
       if (has('bed')) {                                                                  // صندوق البيك أب
         const bz = -L / 2 + bedL / 2; box(chassis, dark, W * 0.96, 0.08, bedL, 0, clr + bh * 0.62, bz);
@@ -135,9 +115,6 @@
       }
     });
 
-    /* ----- إضاءة سفلية نيون (تُفعَّل في المعرض فقط) ----- */
-    const gl = new T.Mesh(new T.PlaneGeometry(W * 1.5, L * 1.15), new T.MeshBasicMaterial({ map: blobTex(), color: 0x1ed1b0, transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0.9 }));
-    gl.rotation.x = -Math.PI / 2; gl.position.y = 0.06; gl.visible = false; root3.add(gl); ud.glow = gl;
     /* ----- ظل دائري ----- */
     const blob = new T.Mesh(new T.PlaneGeometry(W * 1.7, L * 1.25), new T.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false }));
     blob.rotation.x = -Math.PI / 2; blob.position.y = 0.05; root3.add(blob);
@@ -181,5 +158,5 @@
     group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   }
 
-  A.Vehicles = { build, recolor, update, dispose, initEnv, env: null };
+  A.Vehicles = { build, recolor, update, dispose };
 })(typeof window !== 'undefined' ? window : globalThis);
