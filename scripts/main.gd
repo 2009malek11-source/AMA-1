@@ -36,6 +36,9 @@ var snd_step: AudioStreamPlayer
 var snd_jump: AudioStreamPlayer
 var snd_land: AudioStreamPlayer
 var snd_bird: AudioStreamPlayer
+var dbg: Label
+var _dbg_t: float = 10.0
+var _dbg_pin: bool = false
 var step_streams: Dictionary = {}
 var bird_streams: Array = []
 
@@ -57,6 +60,7 @@ func _ready() -> void:
 	hud.setup(self)
 	_load_progress()
 	apply_settings()
+	_make_debug()
 	hud.toast("مدينة صغيرة جميلة وقابلة للاستكشاف", 5.0)
 
 # ---------- البيئة والوقت ----------
@@ -200,9 +204,32 @@ func _unhandled_input(event: InputEvent) -> void:
 			settings["cam_dist"] = clampf(float(settings["cam_dist"]) + 0.4, 2.0, 9.0)
 
 # ---------- الإدخال والحركة ----------
+func _make_debug() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 30
+	add_child(cl)
+	dbg = Label.new()
+	dbg.position = Vector2(8, 8)
+	dbg.add_theme_font_size_override("font_size", 14)
+	dbg.add_theme_color_override("font_color", Color(0.4, 1.0, 0.6))
+	cl.add_child(dbg)
+
+# لوحة تشخيص تظهر 10 ثوانٍ عند البدء ثم تُثبَّت/تُخفى بالمفتاح F3 (تساعد على معرفة ما إذا كان العالم يعمل)
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F3:
+		_dbg_pin = not _dbg_pin
+
+func _update_debug(delta: float) -> void:
+	_dbg_t -= delta
+	dbg.visible = _dbg_pin or _dbg_t > 0.0
+	if dbg.visible:
+		var p: Vector3 = player.global_position
+		dbg.text = "AMA-1 | FPS %d | pos %.1f %.1f %.1f | %s | %s | meshes ok" % [Engine.get_frames_per_second(), p.x, p.y, p.z, player.state, player.surface]
+
 func _process(delta: float) -> void:
 	_time += delta
 	city.animate_all(_time)
+	_update_debug(delta)
 	if paused:
 		return
 	_read_input(delta)

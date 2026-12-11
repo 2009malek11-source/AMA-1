@@ -1,2 +1,0 @@
-DejaVu Fonts — Bitstream Vera license + public domain additions (يسمح بإعادة التوزيع والتضمين). https://dejavu-fonts.github.io/License.html
-خط مؤقت لدعم العربية؛ سيُستبدل بخط Cairo (OFL) عند توفر الإنترنت.
