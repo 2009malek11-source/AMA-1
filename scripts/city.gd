@@ -504,10 +504,9 @@ func _sky_life(p: Node3D) -> void:
 		animated.append({"node": b, "kind": "bird", "c": Vector3(0, 22.0 + (i % 3) * 3.0, 30.0), "r": 30.0 + i * 3.0, "w": 0.35 + (i % 4) * 0.04, "t": i * 0.8, "wl": wl, "wr": wr})
 
 func _bounds(p: Node3D) -> void:
-	var inv := _m(Color(0, 0, 0, 0))
+	# جدران حدود غير مرئية (تصادم فقط). كانت النسخة السابقة ترسم أيضاً مجسمات بمادة شفافة الألوان دون تفعيل الشفافية،
+	# فكانت ستظهر جدراناً سوداء بارتفاع 40م؛ أُزيلت.
 	for s in [-1, 1]:
-		_box(p, Vector3(2, 40, 240), Vector3(112.0 * s, 20, 0), inv, false)
-		_box(p, Vector3(240, 40, 2), Vector3(0, 20, 112.0 * s), inv, false)
 		var a := StaticBody3D.new()
 		a.collision_layer = 1
 		var cs := CollisionShape3D.new()
