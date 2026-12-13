@@ -8,6 +8,7 @@ const RUN_SPEED := 6.2
 const CROUCH_SPEED := 1.2
 const JUMP_SPEED := 5.2
 const GRAVITY := 14.0
+const STEP_H := 0.35    # أقصى ارتفاع درجة يصعدها اللاعب تلقائياً
 
 var model: Node3D
 var shape: CollisionShape3D
@@ -29,7 +30,7 @@ var _air_time: float = 0.0
 func _ready() -> void:
 	collision_layer = 2          # طبقة اللاعب
 	collision_mask = 1 | 4       # العالم + المركبات
-	floor_snap_length = 0.3
+	floor_snap_length = 0.4
 	shape = CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.32
@@ -78,6 +79,24 @@ func stand_up() -> void:
 	seat = null
 	shape.set_deferred("disabled", false)
 
+# صعود الدرجات: إن اصطدمت الحركة الأفقية بعائق ولم يعد العائق قائماً بعد رفع الشخصية STEP_H، تُرفع فوقه.
+func _try_step_up(delta: float) -> void:
+	if not is_on_floor() or sitting:
+		return
+	var hv := Vector3(velocity.x, 0.0, velocity.z)
+	if hv.length() < 0.2:
+		return
+	var motion: Vector3 = hv.normalized() * maxf(hv.length() * delta, 0.08)
+	var xf: Transform3D = global_transform
+	if not test_move(xf, motion):
+		return
+	var up := Vector3.UP * STEP_H
+	if test_move(xf, up):
+		return
+	if test_move(xf.translated(up), motion):
+		return
+	global_position += up
+
 func _physics_process(delta: float) -> void:
 	if not enabled:
 		return
@@ -111,6 +130,7 @@ func _physics_process(delta: float) -> void:
 		_air_time += delta
 		velocity.y -= GRAVITY * delta
 	want_jump = false
+	_try_step_up(delta)
 	move_and_slide()
 	var hs: float = Vector2(velocity.x, velocity.z).length()
 	if hs > 0.25:

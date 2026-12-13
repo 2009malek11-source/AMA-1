@@ -14,6 +14,8 @@ var tex_lit: ImageTexture
 var tex_tile: ImageTexture
 var tex_asphalt: ImageTexture
 var tex_grass: ImageTexture
+const POND_C := Vector2(6.0, 54.0)      # مركز البركة الضحلة في الحديقة (x, z)
+const POND_R := Vector2(5.0, 3.5)       # أنصاف الأقطار
 var rng := RandomNumberGenerator.new()
 var root: Node3D
 
@@ -182,6 +184,9 @@ func build(parent: Node3D) -> void:
 	_parking(city)
 	_buildings(city)
 	_street_furniture(city)
+	_pond(city)
+	_monorail(city)
+	_waterfront(city)
 	_sky_life(city)
 	_bounds(city)
 
@@ -224,21 +229,9 @@ func _plaza(p: Node3D) -> void:
 	_cyl(p, 3.6, 3.6, 0.05, Vector3(50, 0.62, 40), water, false)
 	_cyl(p, 0.35, 0.5, 2.4, Vector3(50, 1.5, 40), stone, true)
 	_sphere(p, 0.55, Vector3(50, 2.8, 40), water)
-	# المدرّج: درجات مرئية + منحدر تصادم مخفي لسلاسة الصعود (تقنية شائعة)
-	var steps := 8
-	for i in range(steps):
-		_box(p, Vector3(1.0, 0.15 * (i + 1), 12), Vector3(62.5 + i * 1.0, 0.075 * (i + 1), 40), stone, false)
-	var ang: float = atan2(1.2, 8.0)
-	var ramp := StaticBody3D.new()
-	ramp.collision_layer = 1
-	ramp.position = Vector3(66.0, 0.6 - 0.1 / cos(ang), 40)
-	ramp.rotation.z = ang
-	var cs := CollisionShape3D.new()
-	var bs := BoxShape3D.new()
-	bs.size = Vector3(sqrt(64.0 + 1.44), 0.2, 12)
-	cs.shape = bs
-	ramp.add_child(cs)
-	p.add_child(ramp)
+	# المدرّج: ثماني درجات حقيقية بتصادم (ارتفاع كل درجة 0.15 م) يصعدها اللاعب عبر منطق صعود الدرجات في player.gd
+	for i in range(8):
+		_box(p, Vector3(1.0, 0.15 * (i + 1), 12), Vector3(62.5 + i * 1.0, 0.075 * (i + 1), 40), stone, true)
 	_box(p, Vector3(10, 1.2, 14), Vector3(75, 0.6, 40), stone)
 	# سور خفيف على المدرّج الجانبي
 	for sz in [-1, 1]:
@@ -503,6 +496,80 @@ func _sky_life(p: Node3D) -> void:
 		var wr := _box(b, Vector3(0.7, 0.03, 0.18), Vector3(0.35, 0, 0), _m(Color(0.1, 0.1, 0.12)), false)
 		animated.append({"node": b, "kind": "bird", "c": Vector3(0, 22.0 + (i % 3) * 3.0, 30.0), "r": 30.0 + i * 3.0, "w": 0.35 + (i % 4) * 0.04, "t": i * 0.8, "wl": wl, "wr": wr})
 
+# ---------- إضافات v4 (غير مجرَّبة في Godot بعد) ----------
+func _pond(p: Node3D) -> void:
+	# بركة ضحلة في الحديقة: حافة حجرية وسطح ماء شفاف غير صلب (المشي فيه يبطئ الشخصية ويغيّر صوت الخطوات)
+	var stone := _m(Color(0.7, 0.7, 0.72), 0.6)
+	var water := _m(Color(0.2, 0.55, 0.8, 0.6), 0.05, 0.2)
+	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var rim := _cyl(p, 1.0, 1.0, 0.04, Vector3(POND_C.x, 0.03, POND_C.y), stone, false)
+	rim.scale = Vector3(POND_R.x + 0.5, 1.0, POND_R.y + 0.5)
+	var w := _cyl(p, 1.0, 1.0, 0.04, Vector3(POND_C.x, 0.06, POND_C.y), water, false)
+	w.scale = Vector3(POND_R.x, 1.0, POND_R.y)
+
+func _monorail(p: Node3D) -> void:
+	# خط قطار معلّق على ارتفاع 9 م على امتداد المدينة مع قطار يتحرك فعلاً
+	var concrete := _m(Color(0.62, 0.64, 0.68), 0.6)
+	_box(p, Vector3(216, 0.8, 3.2), Vector3(0, 9.0, -62), concrete, false)
+	for i in range(-5, 6):
+		if i == 0:
+			continue      # لا عمود في منتصف الشارع العرضي
+		_cyl(p, 0.6, 0.8, 8.6, Vector3(i * 20.0, 4.3, -62), concrete, true)
+	var train := Node3D.new()
+	train.position = Vector3(0, 10.4, -62)
+	p.add_child(train)
+	var body := _m(Color(0.9, 0.93, 0.98), 0.3, 0.4)
+	var glass := _emit(Color(0.3, 0.7, 1.0), 0.8)
+	for c in range(3):
+		_box(train, Vector3(11.0, 2.0, 2.6), Vector3(c * 11.6, 0, 0), body, false)
+		_box(train, Vector3(10.0, 0.7, 2.7), Vector3(c * 11.6, 0.3, 0), glass, false)
+	animated.append({"node": train, "kind": "train", "c": Vector3.ZERO, "r": 0.0, "w": 9.0, "t": 40.0})
+
+func _waterfront(p: Node3D) -> void:
+	# كورنيش بحري شرق المدينة: بحر، رصيف مشاة بسياج بتصادم، يخوت تتمايل، فنار، ودولاب دوّار
+	var sea := _m(Color(0.08, 0.38, 0.62, 0.85), 0.05, 0.3)
+	sea.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_box(p, Vector3(18, 0.1, 70), Vector3(101, 0.05, 57), sea, false)
+	var tile := _tm(tex_tile, Vector3(0.4, 0.4, 0.4), Color(0.95, 0.92, 0.85), 0.5)
+	_box(p, Vector3(12, 0.2, 70), Vector3(86, -0.1, 57), tile)
+	var rail := _m(Color(0.75, 0.78, 0.82), 0.3, 0.7)
+	# أسوار بتصادم تمنع النزول إلى البحر (السباحة غير مُنفّذة بعد)
+	_box(p, Vector3(0.3, 1.1, 70), Vector3(92, 0.55, 57), rail)
+	_box(p, Vector3(18, 1.1, 0.3), Vector3(101, 0.55, 22), rail)
+	_box(p, Vector3(18, 1.1, 0.3), Vector3(101, 0.55, 92), rail)
+	for k in range(15):
+		_box(p, Vector3(0.12, 1.4, 0.12), Vector3(91.9, 0.7, 22.5 + k * 5.0), rail, false)
+	# يخوت
+	var hull := _m(Color(0.96, 0.96, 0.98), 0.3, 0.2)
+	var trim := _m(Color(0.1, 0.2, 0.4), 0.4)
+	for i in range(3):
+		var b := Node3D.new()
+		b.position = Vector3(99.0 + (i % 2) * 5.0, 0.15, 34.0 + i * 20.0)
+		p.add_child(b)
+		_box(b, Vector3(3.0, 0.9, 9.0), Vector3(0, 0.2, 0), hull, false)
+		_box(b, Vector3(2.0, 0.8, 4.0), Vector3(0, 1.0, -0.5), trim, false)
+		_box(b, Vector3(2.2, 0.15, 4.4), Vector3(0, 1.45, -0.5), hull, false)
+		animated.append({"node": b, "kind": "bob", "c": b.position, "r": 0.0, "w": 0.0, "t": i * 1.7})
+	# فنار
+	_cyl(p, 1.3, 2.0, 14.0, Vector3(105, 7.0, 88), _m(Color(0.95, 0.95, 0.95), 0.6), true)
+	_cyl(p, 1.35, 1.35, 3.0, Vector3(105, 10.5, 88), _m(Color(0.85, 0.15, 0.15), 0.6), false)
+	_sphere(p, 1.1, Vector3(105, 15.2, 88), _emit(Color(1.0, 0.9, 0.5), 2.0))
+	# دولاب دوّار على الكورنيش (يدور حول محور X)
+	var ferris := Node3D.new()
+	ferris.position = Vector3(86, 10.5, 30)
+	p.add_child(ferris)
+	var fm := _m(Color(0.85, 0.2, 0.3), 0.5, 0.3)
+	var gm := [Color(1, 0.8, 0.2), Color(0.2, 0.7, 0.95), Color(0.95, 0.4, 0.6)]
+	for i in range(8):
+		var spoke := _box(ferris, Vector3(0.15, 0.15, 18.0), Vector3.ZERO, fm, false)
+		spoke.rotation.x = i * PI / 8.0
+	for i in range(16):
+		var a: float = i * TAU / 16.0
+		_sphere(ferris, 0.7, Vector3(0, sin(a) * 9.0, cos(a) * 9.0), _m(gm[i % 3], 0.5))
+	for sz in [-1, 1]:
+		_box(p, Vector3(0.5, 10.5, 0.5), Vector3(86, 5.2, 30 + 3.0 * sz), fm, false)
+	animated.append({"node": ferris, "kind": "wheel", "c": Vector3.ZERO, "r": 0.0, "w": 0.15, "t": 0.0})
+
 func _bounds(p: Node3D) -> void:
 	# جدران حدود غير مرئية (تصادم فقط). كانت النسخة السابقة ترسم أيضاً مجسمات بمادة شفافة الألوان دون تفعيل الشفافية،
 	# فكانت ستظهر جدراناً سوداء بارتفاع 40م؛ أُزيلت.
@@ -526,7 +593,14 @@ func _bounds(p: Node3D) -> void:
 		b.add_child(cs2)
 		p.add_child(b)
 
+func in_pond(pos: Vector3) -> bool:
+	var dx: float = (pos.x - POND_C.x) / POND_R.x
+	var dz: float = (pos.z - POND_C.y) / POND_R.y
+	return dx * dx + dz * dz < 1.0
+
 func surface_at(pos: Vector3) -> String:
+	if in_pond(pos):
+		return "water"
 	if pos.x > -24.0 and pos.x < 20.0 and pos.z > 22.0 and pos.z < 62.0:
 		return "grass"
 	return "pavement"
@@ -545,6 +619,16 @@ func zone_name(pos: Vector3) -> String:
 func animate_all(t: float) -> void:
 	for a in animated:
 		var n: Node3D = a["node"]
+		if a["kind"] == "train":
+			n.position.x = -104.0 + fposmod(t * a["w"] + a["t"], 208.0)
+			continue
+		if a["kind"] == "bob":
+			n.position.y = a["c"].y + sin(t * 1.2 + a["t"]) * 0.08
+			n.rotation.z = sin(t * 0.9 + a["t"]) * 0.03
+			continue
+		if a["kind"] == "wheel":
+			n.rotation.x = t * a["w"]
+			continue
 		var ang: float = t * a["w"] + a["t"]
 		var c: Vector3 = a["c"]
 		n.position = Vector3(c.x + cos(ang) * a["r"], c.y + (sin(t * 0.7 + a["t"]) * 1.5 if a["kind"] == "orbit" else sin(t * 1.3 + a["t"]) * 1.2), c.z + sin(ang) * a["r"])

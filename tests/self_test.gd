@@ -116,9 +116,10 @@ func _run() -> void:
 	# 9) صعود المدرّج بسلاسة
 	_place(Vector3(58, 0.1, 40))
 	await _frames(10)
+	p.running = false
 	p.move_input = Vector2(1, 0)
-	await _frames(240)
-	_check(p.global_position.y > 1.0, "صعود المدرّج إلى المنصة (y=%.2f)" % p.global_position.y)
+	await _frames(420)
+	_check(p.global_position.y > 1.0, "صعود درجات المدرّج الحقيقية إلى المنصة (y=%.2f)" % p.global_position.y)
 	p.move_input = Vector2.ZERO
 	# 10) الأبواب: التفاعل والفتح الفعلي
 	_place(Vector3(-30, 0.1, -23.5))
@@ -195,3 +196,34 @@ func _run() -> void:
 	for t in ["evening", "night", "day"]:
 		main.apply_time(t)
 	_check(true, "تبديل وقت اليوم (نهار/مساء/ليل) لم يُسقط اللعبة")
+	# 21) المياه الضحلة: البركة سطح "water" وتبطئ الشخصية
+	var pc := Vector3(main.city.POND_C.x, 0.1, main.city.POND_C.y)
+	_check(main.city.surface_at(pc) == "water", "مركز البركة سطح ماء")
+	_check(main.city.surface_at(pc + Vector3(12, 0, 0)) != "water", "خارج البركة ليس ماءً")
+	_place(pc + Vector3(-4.0, 0, 0))
+	await _frames(5)
+	p.running = false
+	p.move_input = Vector2(1, 0)
+	await _frames(30)
+	_check(p.surface == "water" or main.city.in_pond(p.global_position), "الشخصية دخلت البركة (surface=%s)" % p.surface)
+	p.move_input = Vector2.ZERO
+	# 22) سياج الكورنيش يمنع دخول البحر
+	_place(Vector3(86, 0.1, 57))
+	await _frames(5)
+	p.running = true
+	p.move_input = Vector2(1, 0)
+	await _frames(120)
+	_check(p.global_position.x < 92.0, "سياج الكورنيش يمنع النزول إلى البحر (x=%.1f)" % p.global_position.x)
+	p.running = false
+	p.move_input = Vector2.ZERO
+	# 23) القطار المعلّق يتحرك
+	var tr: Node3D = null
+	for a in main.city.animated:
+		if a["kind"] == "train":
+			tr = a["node"]
+	_check(tr != null, "القطار المعلّق موجود")
+	if tr:
+		main.city.animate_all(0.0)       # main معطّل المعالجة أثناء الاختبار فنحرّك المدينة يدوياً
+		var x1: float = tr.position.x
+		main.city.animate_all(1.0)
+		_check(absf(tr.position.x - x1) > 0.5, "القطار المعلّق يتحرك (من %.1f إلى %.1f)" % [x1, tr.position.x])
