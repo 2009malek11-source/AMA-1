@@ -1,0 +1,23 @@
+const { chromium } = require('playwright');
+(async()=>{
+ const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+ const p=await b.newPage({viewport:{width:1280,height:720}});
+ const errs=[];
+ p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED/.test(m.text()))errs.push(m.text())});
+ p.on('pageerror',e=>errs.push('PAGEERROR: '+e.message));
+ const L='/home/claude/webtest/libs/node_modules/';
+ await p.route('**/*',r=>{const u=r.request().url();
+  if(u.includes('three.min.js'))return r.fulfill({path:L+'three/build/three.min.js',contentType:'application/javascript'});
+  if(u.includes('supabase-js'))return r.fulfill({path:L+'@supabase/supabase-js/dist/umd/supabase.js',contentType:'application/javascript'});
+  if(u.includes('qrcode-generator'))return r.fulfill({path:L+'qrcode-generator/qrcode.js',contentType:'application/javascript'});
+  if(u.startsWith('http://localhost:8765'))return r.continue();
+  return r.abort();});
+ await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(3000);
+ await p.click('#devBtn'); await p.waitForTimeout(1500); await p.screenshot({path:'s2_lobby.png'});
+ await p.click('#mPlay'); await p.waitForTimeout(5000); await p.screenshot({path:'s3_start.png'});
+ await p.keyboard.down('KeyW'); await p.waitForTimeout(5000); await p.screenshot({path:'s4_drive.png'});
+ await p.keyboard.down('KeyD'); await p.waitForTimeout(2500); await p.keyboard.up('KeyD'); await p.screenshot({path:'s5_turn.png'});
+ await p.keyboard.up('KeyW');
+ console.log('ERRORS:',errs.length?errs.slice(0,15).join('\n'):'none');
+ await b.close();
+})();
