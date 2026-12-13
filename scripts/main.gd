@@ -52,6 +52,7 @@ func _ready() -> void:
 	player = Player.new()
 	add_child(player)
 	player.global_position = city.player_start
+	player.respawn_pos = city.player_start
 	player.surface_fn = Callable(city, "surface_at")
 	_make_camera()
 	_make_audio()
@@ -158,6 +159,8 @@ func apply_settings() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(float(settings["volume"]), 0.0001)))
 	AudioServer.set_bus_mute(0, bool(settings["mute"]))
 	apply_time(str(settings["tod"]))
+	if player:
+		player.apply_outfit(str(settings["shirt"]), str(settings["pants"]))
 	if hud:
 		hud.apply_settings()
 

@@ -11,6 +11,7 @@ static func defaults() -> Dictionary:
 		"sens": 1.0, "cam_dist": 4.6, "fov": 70.0,
 		"ui_scale": 1.0, "ui_opacity": 0.9,
 		"tod": "day",
+		"shirt": "black", "pants": "jeans",
 		"offsets": {},
 		"keys": {}
 	}

@@ -227,3 +227,17 @@ func _run() -> void:
 		var x1: float = tr.position.x
 		main.city.animate_all(1.0)
 		_check(absf(tr.position.x - x1) > 0.5, "القطار المعلّق يتحرك (من %.1f إلى %.1f)" % [x1, tr.position.x])
+	# 24) تخصيص الملابس وإعادة بناء النموذج
+	var old_model = p.model
+	p.apply_outfit("red", "khaki")
+	await _frames(3)
+	_check(p.model != old_model and p.model.body != null, "تغيير لون الملابس أعاد بناء النموذج")
+	p.move_input = Vector2(0, 1)
+	await _frames(20)
+	_check(p.state != "" and is_instance_valid(p.model), "الأنيميشن يعمل بعد تغيير الملابس (الحالة=%s)" % p.state)
+	p.move_input = Vector2.ZERO
+	p.apply_outfit("black", "jeans")
+	# 25) حماية السقوط خارج العالم
+	p.global_position = Vector3(0, -20, 0)
+	await _frames(3)
+	_check(p.global_position.y > -5.0, "إعادة اللاعب إلى نقطة البداية عند السقوط (y=%.1f)" % p.global_position.y)

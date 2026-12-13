@@ -10,6 +10,11 @@ var hip_l: Node3D
 var hip_r: Node3D
 var knee_l: Node3D
 var knee_r: Node3D
+# ألوان الملابس المتاحة للتخصيص (المفتاح يُحفظ في الإعدادات)
+const SHIRTS := {"black": Color(0.09, 0.10, 0.13), "white": Color(0.9, 0.9, 0.92), "navy": Color(0.1, 0.15, 0.35),
+	"green": Color(0.12, 0.38, 0.25), "red": Color(0.6, 0.12, 0.14), "gray": Color(0.4, 0.42, 0.45)}
+const PANTS := {"jeans": Color(0.17, 0.31, 0.48), "black": Color(0.08, 0.08, 0.1), "khaki": Color(0.55, 0.47, 0.33),
+	"gray": Color(0.35, 0.36, 0.4)}
 var phase: float = 0.0
 var _amp: float = 0.0
 var _body_y: float = 0.92

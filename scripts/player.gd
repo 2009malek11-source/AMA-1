@@ -26,6 +26,8 @@ var state: String = "idle"
 var surface: String = "pavement"
 var _vel_h: Vector3 = Vector3.ZERO
 var _air_time: float = 0.0
+var respawn_pos: Vector3 = Vector3(8, 0.2, 14)
+var outfit: String = ""
 
 func _ready() -> void:
 	collision_layer = 2          # طبقة اللاعب
@@ -41,6 +43,20 @@ func _ready() -> void:
 	model = CharacterModel.new()
 	add_child(model)
 	model.build()
+
+# تغيير ألوان الملابس: يُعاد بناء النموذج (يحتفظ بالاتجاه). المفاتيح من CharacterModel.SHIRTS / PANTS
+func apply_outfit(shirt_key: String, pants_key: String) -> void:
+	var key: String = shirt_key + "|" + pants_key
+	if key == outfit:
+		return
+	outfit = key
+	var rot: float = model.rotation.y
+	remove_child(model)
+	model.queue_free()
+	model = CharacterModel.new()
+	add_child(model)
+	model.build(CharacterModel.SHIRTS.get(shirt_key, CharacterModel.SHIRTS["black"]), CharacterModel.PANTS.get(pants_key, CharacterModel.PANTS["jeans"]))
+	model.rotation.y = rot
 
 func surface_factor() -> float:
 	match surface:
@@ -100,6 +116,10 @@ func _try_step_up(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not enabled:
 		return
+	if global_position.y < -8.0:      # حماية من السقوط خارج العالم
+		global_position = respawn_pos
+		velocity = Vector3.ZERO
+		_vel_h = Vector3.ZERO
 	if surface_fn.is_valid():
 		surface = surface_fn.call(global_position)
 	if sitting:
