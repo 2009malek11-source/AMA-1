@@ -39,6 +39,7 @@ button:hover:not(:disabled){background:#13695a}button.sel{background:#1fd1b0;col
 .tb{position:absolute;width:64px;height:64px;border-radius:50%;background:#0b3a33bb;border:2px solid #1fd1b0aa;color:#fff;font-size:13px;padding:0;display:flex;align-items:center;justify-content:center;margin:0;touch-action:none}.tb.on{background:#1fd1b0;color:#000}
 #bJump{right:18px;bottom:96px}#bEnter{right:96px;bottom:30px;width:72px;height:72px}#bRun{right:18px;bottom:20px;width:58px;height:58px}#bBrake{right:100px;bottom:112px;width:56px;height:56px}#bHorn{right:176px;bottom:30px;width:50px;height:50px}#bCam{right:176px;bottom:90px;width:50px;height:50px}#bLight{right:236px;bottom:30px;width:50px;height:50px}#bMenu{right:12px;top:12px;width:46px;height:46px;top:60px}#bMap{right:12px;top:112px;width:46px;height:46px;position:absolute;z-index:9}
 @media (max-width:700px){#top{font-size:12px}#miniW,#mini{width:110px;height:110px}}
+.incar .tb:not(#bMenu){display:none!important}.incar #joy{display:none!important}body.incar #bMap{right:auto!important;left:172px!important;top:18px!important}#drvBtn{background:#1fd1b0;color:#04110f;font-weight:700}
 </style></head>
 <body>
 <canvas id="c"></canvas>
@@ -52,6 +53,7 @@ button:hover:not(:disabled){background:#13695a}button.sel{background:#1fd1b0;col
 <button id="bMap" class="tb" style="pointer-events:auto" title="الخريطة">🗺</button>
 <div id="touch"><div id="touchLayer"></div><div id="joy"><div id="joyKnob"></div></div>
   <button class="tb" id="bJump">قفز</button><button class="tb" id="bEnter">ركوب</button><button class="tb" id="bRun">جري</button><button class="tb" id="bBrake">فرامل</button><button class="tb" id="bHorn">بوق</button><button class="tb" id="bCam">كاميرا</button><button class="tb" id="bLight">ضوء</button><button class="tb" id="bMenu">☰</button></div>
+<div id="dash"></div><div id="drvHud"></div>
 <div id="mapWrap" class="ov"><canvas id="bigmap" width="1000" height="900"></canvas><div style="margin-top:8px;font-size:13px;opacity:.85">اضغط على أي مكان في الخريطة للانتقال إليه</div><button id="mapClose">إغلاق</button></div>
 
 <div id="loading" class="ov"><img class="logo" src="logo.png" alt=""><h1>AMA-1</h1><div class="sub" id="loadmsg">جارٍ تجهيز العالم…</div><div class="barw"><div id="bar"></div></div></div>
@@ -65,7 +67,7 @@ button:hover:not(:disabled){background:#13695a}button.sel{background:#1fd1b0;col
   <div class="panel"><h3>الانتقال السريع</h3><div id="dests"></div></div>
   <div class="panel"><h3>الوقت</h3><div id="times"></div></div>
   <div class="panel"><h3>جودة الرسوم (تُعيد تحميل الصفحة)</h3><div id="quals"></div></div>
-  <div class="panel"><h3>خيارات</h3><button id="snd" data-on="1">الصوت: يعمل</button><button id="fs">ملء الشاشة</button><button id="respawn">إنقاذ (إعادة تموضع)</button><button id="resetSave">مسح الحفظ</button></div>
+  <div class="panel"><h3>خيارات</h3><button id="snd" data-on="1">الصوت: يعمل</button><button id="fs">ملء الشاشة</button><button id="respawn">إنقاذ (إعادة تموضع)</button><button id="drvBtn">إعدادات القيادة والتحكم</button><button id="resetSave">مسح الحفظ</button></div>
 </div>
 <script src="game.js"></script>
 </body></html>
