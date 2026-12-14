@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>AMA-1 | العالم المفتوح</title>
+<meta name="theme-color" content="#04110f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#04110f;color:#e8fff9;font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 30%,#0b2b27,#04110f 70%);z-index:20;text-align:center;padding:16px;overflow:auto}
+#loading{display:flex}
+.logo{width:118px;height:118px;border-radius:50%;box-shadow:0 0 40px #1fd1b055;margin-bottom:10px}
+h1{margin:6px 0 2px;font-size:30px;letter-spacing:3px;font-family:Orbitron,"Segoe UI",sans-serif}
+.sub{opacity:.75;margin-bottom:16px;font-size:14px}
+.barw{width:min(320px,70vw);height:8px;border-radius:6px;background:#0d3a33;overflow:hidden}#bar{height:100%;width:0;background:linear-gradient(90deg,#1fd1b0,#7dffe6);transition:width .2s}
+button{font:inherit;color:#e8fff9;background:#0f4a40;border:1px solid #1fd1b088;border-radius:10px;padding:10px 16px;margin:4px;cursor:pointer;font-size:15px}
+button:hover:not(:disabled){background:#13695a}button.sel{background:#1fd1b0;color:#04110f}button:disabled{opacity:.45}
+.big{font-size:20px;padding:14px 38px;background:#1fd1b0;color:#04110f;font-weight:700}.big:hover:not(:disabled){background:#5af0d3}
+.panel{max-width:640px;width:100%;background:#071e1bcc;border:1px solid #1fd1b033;border-radius:14px;padding:14px;margin:8px 0}
+.panel h3{margin:2px 0 8px;font-size:15px;color:#7dffe6}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 14px;font-size:13px;text-align:right;opacity:.9}.keys b{color:#7dffe6;font-family:monospace;direction:ltr;display:inline-block;min-width:54px}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#speedBox{position:absolute;bottom:18px;left:18px;text-align:center;background:#04110f99;border:1px solid #1fd1b055;border-radius:14px;padding:6px 16px;min-width:96px}
+#speed{font-size:38px;font-weight:700;font-family:Orbitron,monospace;line-height:1}#speedU{font-size:11px;opacity:.7;display:none}
+#top{position:absolute;top:10px;right:12px;text-align:right;background:#04110f99;border:1px solid #1fd1b044;border-radius:12px;padding:6px 12px;font-size:14px;line-height:1.5}
+#zone{font-weight:700;color:#7dffe6}#clock{font-family:monospace}
+#miniW{position:absolute;top:10px;left:10px;width:150px;height:150px;border-radius:50%;overflow:hidden;border:2px solid #1fd1b0aa;box-shadow:0 0 14px #000a;background:#000}
+#mini{width:150px;height:150px;display:block}#miniN{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:#fff;text-shadow:0 0 3px #000}
+#prompt{position:absolute;bottom:22%;left:0;right:0;text-align:center;font-size:18px;font-weight:700;text-shadow:0 0 6px #000,0 0 12px #000;transition:opacity .2s;opacity:0}
+#toast{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#04110fcc;border:1px solid #1fd1b088;padding:8px 18px;border-radius:20px;opacity:0;transition:opacity .3s;font-size:15px;white-space:nowrap;z-index:6}#toast.show{opacity:1}
+#dbg{position:absolute;bottom:6px;right:10px;font-size:11px;opacity:.55;font-family:monospace;direction:ltr}
+#cross{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff6;display:none}
+#menu,#start{z-index:30}
+#mapWrap{display:none;z-index:25;background:#000b}#bigmap{width:min(92vw,860px);height:auto;max-height:78vh;aspect-ratio:500/450;border:2px solid #1fd1b0aa;border-radius:10px;cursor:crosshair}
+#touch{display:none;position:fixed;inset:0;z-index:8}#touchLayer{position:absolute;inset:0;touch-action:none}
+#joy{display:none;position:absolute;width:120px;height:120px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff44;pointer-events:none}#joyKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#ffffff66}
+.tb{position:absolute;width:64px;height:64px;border-radius:50%;background:#0b3a33bb;border:2px solid #1fd1b0aa;color:#fff;font-size:13px;padding:0;display:flex;align-items:center;justify-content:center;margin:0;touch-action:none}.tb.on{background:#1fd1b0;color:#000}
+#bJump{right:18px;bottom:96px}#bEnter{right:96px;bottom:30px;width:72px;height:72px}#bRun{right:18px;bottom:20px;width:58px;height:58px}#bBrake{right:100px;bottom:112px;width:56px;height:56px}#bHorn{right:176px;bottom:30px;width:50px;height:50px}#bCam{right:176px;bottom:90px;width:50px;height:50px}#bLight{right:236px;bottom:30px;width:50px;height:50px}#bMenu{right:12px;top:12px;width:46px;height:46px;top:60px}#bMap{right:12px;top:112px;width:46px;height:46px;position:absolute;z-index:9}
+@media (max-width:700px){#top{font-size:12px}#miniW,#mini{width:110px;height:110px}}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="top"><div id="zone">—</div><div id="clock">--:--</div></div>
+  <div id="miniW"><canvas id="mini" width="150" height="150"></canvas><div id="miniN">ش</div></div>
+  <div id="speedBox"><div id="speed"></div><div id="speedU">كم/س</div></div>
+  <div id="prompt"></div><div id="toast"></div>
+  <div id="dbg"><span id="fps"></span> · <span id="coord"></span></div>
+</div>
+<button id="bMap" class="tb" style="pointer-events:auto" title="الخريطة">🗺</button>
+<div id="touch"><div id="touchLayer"></div><div id="joy"><div id="joyKnob"></div></div>
+  <button class="tb" id="bJump">قفز</button><button class="tb" id="bEnter">ركوب</button><button class="tb" id="bRun">جري</button><button class="tb" id="bBrake">فرامل</button><button class="tb" id="bHorn">بوق</button><button class="tb" id="bCam">كاميرا</button><button class="tb" id="bLight">ضوء</button><button class="tb" id="bMenu">☰</button></div>
+<div id="mapWrap" class="ov"><canvas id="bigmap" width="1000" height="900"></canvas><div style="margin-top:8px;font-size:13px;opacity:.85">اضغط على أي مكان في الخريطة للانتقال إليه</div><button id="mapClose">إغلاق</button></div>
+
+<div id="loading" class="ov"><img class="logo" src="logo.png" alt=""><h1>AMA-1</h1><div class="sub" id="loadmsg">جارٍ تجهيز العالم…</div><div class="barw"><div id="bar"></div></div></div>
+<div id="start" class="ov"><img class="logo" src="logo.png" alt=""><h1>AMA-1</h1><div class="sub">عالم مفتوح للقيادة والاستكشاف — مدينة، صحراء، جبال، ساحل، وحيّ مستقبلي</div>
+  <button id="startBtn" class="big" disabled>ابدأ اللعب</button>
+  <div class="panel"><h3>التحكم (لوحة المفاتيح والفأرة)</h3><div class="keys"><div><b>W A S D</b> حركة / قيادة</div><div><b>الفأرة</b> الكاميرا (انقر على الشاشة)</div><div><b>Shift</b> جري / نيترو</div><div><b>Space</b> قفز / فرامل يد</div><div><b>E</b> ركوب / نزول</div><div><b>C</b> تغيير الكاميرا</div><div><b>H</b> بوق · <b>L</b> أضواء</div><div><b>R</b> إعادة تعديل السيارة</div><div><b>M</b> الخريطة · <b>Esc</b> القائمة</div></div></div>
+  <div class="panel"><h3>على الهاتف</h3><div style="font-size:13px;opacity:.9">عصا الحركة بإصبعك الأيسر، وحرّك الإصبع الأيمن على الشاشة للنظر، والأزرار على اليمين.</div></div>
+  <div style="font-size:11px;opacity:.5;margin-top:6px">نسخة تجريبية مبكرة · لا توجد موسيقى، مؤثرات صوتية فقط · كل السيارات والعلامات خيالية</div></div>
+<div id="menu" class="ov"><h1>القائمة</h1>
+  <button id="resume" class="big">متابعة</button>
+  <div class="panel"><h3>الانتقال السريع</h3><div id="dests"></div></div>
+  <div class="panel"><h3>الوقت</h3><div id="times"></div></div>
+  <div class="panel"><h3>جودة الرسوم (تُعيد تحميل الصفحة)</h3><div id="quals"></div></div>
+  <div class="panel"><h3>خيارات</h3><button id="snd" data-on="1">الصوت: يعمل</button><button id="fs">ملء الشاشة</button><button id="respawn">إنقاذ (إعادة تموضع)</button><button id="resetSave">مسح الحفظ</button></div>
+</div>
+<script src="game.js"></script>
+</body></html>
