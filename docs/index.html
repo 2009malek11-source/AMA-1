@@ -59,7 +59,7 @@ body.incar #toast{top:44%!important;z-index:40}#toast{position:absolute;top:18%;
 
 <div id="loading" class="ov"><img class="logo" src="logo.png" alt=""><h1>AMA-1</h1><div class="sub" id="loadmsg">جارٍ تجهيز العالم…</div><div class="barw"><div id="bar"></div></div></div>
 <div id="start" class="ov"><img class="logo" src="logo.png" alt=""><h1>AMA-1</h1><div class="sub">عالم مفتوح للقيادة والاستكشاف — مدينة، صحراء، جبال، ساحل، وحيّ مستقبلي</div>
-  <button id="startBtn" class="big" disabled>ابدأ اللعب</button>
+  <button id="startBtn" class="big" disabled>ابدأ اللعب</button><div id="startSum" style="font-size:13px;opacity:.85;margin:4px 0 6px"></div>
   <div class="panel"><h3>التحكم (لوحة المفاتيح والفأرة)</h3><div class="keys"><div><b>W A S D</b> حركة / قيادة</div><div><b>الفأرة</b> الكاميرا (انقر على الشاشة)</div><div><b>Shift</b> جري / نيترو</div><div><b>Space</b> قفز / فرامل يد</div><div><b>E</b> ركوب / نزول</div><div><b>C</b> تغيير الكاميرا</div><div><b>H</b> بوق · <b>L</b> أضواء</div><div><b>R</b> إعادة تعديل السيارة</div><div><b>M</b> الخريطة · <b>Esc</b> القائمة</div></div></div>
   <div class="panel"><h3>على الهاتف</h3><div style="font-size:13px;opacity:.9">عصا الحركة بإصبعك الأيسر، وحرّك الإصبع الأيمن على الشاشة للنظر، والأزرار على اليمين.</div></div>
   <div style="font-size:11px;opacity:.5;margin-top:6px">نسخة تجريبية مبكرة · لا توجد موسيقى، مؤثرات صوتية فقط · كل السيارات والعلامات خيالية</div></div>
@@ -70,6 +70,8 @@ body.incar #toast{top:44%!important;z-index:40}#toast{position:absolute;top:18%;
   <div class="panel"><h3>جودة الرسوم (تُعيد تحميل الصفحة)</h3><div id="quals"></div></div>
   <div class="panel"><h3>الرسومات والصوت والواجهة</h3><div id="gfxp"></div></div>
   <div class="panel"><h3>الطقس</h3><div id="wx"></div></div>
+  <div class="panel"><h3>حفظ التقدم</h3><div id="saveSum" style="font-size:13px;line-height:1.9"></div><div style="margin-top:8px"><button id="svExport">تصدير نسخة احتياطية</button><button id="svImport">استيراد نسخة</button><input id="svFile" type="file" accept=".json,application/json" style="display:none"></div><div id="svMsg" style="font-size:12px;color:#9ab;margin-top:6px"></div><div style="font-size:11px;opacity:.6;margin-top:4px">الحفظ تلقائي على هذا الجهاز (المتصفح) كل بضع ثوانٍ. للانتقال إلى جهاز آخر استخدم التصدير ثم الاستيراد.</div></div>
+  <div class="panel"><h3>دليل اللعبة</h3><div id="guide"></div></div>
   <div class="panel"><h3>سياراتي (استدعاء)</h3><div id="mycars"></div></div>
   <div class="panel"><h3>خيارات</h3><button id="snd" data-on="1">الصوت: يعمل</button><button id="fs">ملء الشاشة</button><button id="respawn">إنقاذ (إعادة تموضع)</button><button id="drvBtn">إعدادات القيادة والتحكم</button><button id="resetSave">مسح الحفظ</button></div>
 </div>
