@@ -1,0 +1,10 @@
+import * as THREE from 'three';
+import { createHuman, OUTFITS } from '../src/human.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(800, 800); r.shadowMap.enabled = false; document.body.appendChild(r.domElement); document.body.style.margin = 0;
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0xa8c4dc); const cam = new THREE.PerspectiveCamera(30, 1, .05, 50);
+sc.add(new THREE.HemisphereLight(0xffffff, 0x887766, 1.0)); const dl = new THREE.DirectionalLight(0xfff4e0, 2.2); dl.position.set(2, 4, 3); sc.add(dl);
+const gr = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: 0xc9a46a })); gr.rotation.x = -Math.PI / 2; sc.add(gr);
+const H = createHuman({}); sc.add(H.root); window.H = H; window.OUTFITS = OUTFITS;
+window.shot = (yaw, pit, dist, ty) => { cam.position.set(Math.sin(yaw) * Math.cos(pit) * dist, ty + Math.sin(pit) * dist, Math.cos(yaw) * Math.cos(pit) * dist); cam.lookAt(0, ty, 0); r.render(sc, cam); };
+window.step = (n, dt, st) => { for (let i = 0; i < n; i++) H.update(dt, st); };
+window.sc = sc;
